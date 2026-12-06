@@ -1,0 +1,281 @@
+/* Request-ticket page: live estimate calculator + ticket form.
+   Edit CONTACT_EMAIL (and optional FORM_ENDPOINT) first — keep in sync with main.js.
+   Then edit RATES. Those numbers are PLACEHOLDER EXAMPLES, not real prices. */
+
+const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here
+const FORM_ENDPOINT = ""; // optional Formspree URL, e.g. "https://formspree.io/f/xxxxxxxx"
+
+/* ===== PLACEHOLDER EXAMPLE RATES =====
+   These figures are made-up so the calculator has something to show.
+   Replace every number with what you actually charge before people use this page. */
+const RATES = {
+  hourly: {
+    "web-dev": 65,           // Web / app development, per hour
+    "scripting": 50,         // Scripting / automation, per hour
+    "remote-support": 40,    // Remote tech support, per hour
+    "hardware-repair": 45,   // Hardware repair, per hour
+    "refurbishment": 40      // Refurbishment, per hour
+  },
+  // Used when the visitor leaves "estimated hours" blank
+  defaultHours: {
+    small: 4,
+    medium: 12,
+    large: 30
+  },
+  // Extra per device, only for hardware repair and refurbishment
+  perDevice: {
+    "hardware-repair": 35,
+    "refurbishment": 45
+  },
+  urgency: {
+    standard: 1,
+    rush: 1.5
+  },
+  location: {
+    remote: 1,
+    onsite: 1.25             // on-site / drop-off premium
+  },
+  partsFee: 75,              // flat add-on when "parts may be needed" is checked
+  lowFactor: 0.8,            // low end of the displayed range
+  highFactor: 1.25           // high end of the displayed range
+};
+
+const serviceLabels = {
+  "web-dev": "Web / app development",
+  "scripting": "Scripting / automation",
+  "remote-support": "Remote tech support",
+  "hardware-repair": "Hardware repair",
+  "refurbishment": "Refurbishment"
+};
+
+function money(n) {
+  return "$" + Math.round(n).toLocaleString("en-US");
+}
+
+function makeTicketId() {
+  const d = new Date();
+  const ymd = d.getFullYear()
+    + String(d.getMonth() + 1).padStart(2, "0")
+    + String(d.getDate()).padStart(2, "0");
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let tail = "";
+  for (let i = 0; i < 4; i += 1) {
+    tail += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return "DSS-" + ymd + "-" + tail;
+}
+
+/* Midpoint = (hours * hourly rate [+ per-device add-on]) * urgency * location
+   + parts fee (after the multipliers, so parts are not marked up).
+   Range = midpoint * 0.8 to midpoint * 1.25. */
+function calculateEstimate() {
+  const service = document.getElementById("service").value;
+  const complexity = document.getElementById("complexity").value;
+  const hoursInput = document.getElementById("hours").value;
+  const devices = Math.max(1, Number(document.getElementById("devices").value) || 1);
+  const urgency = document.getElementById("urgency").value;
+  const location = document.getElementById("location").value;
+  const parts = document.getElementById("parts").checked;
+
+  const hours = hoursInput === ""
+    ? RATES.defaultHours[complexity]
+    : Math.max(1, Number(hoursInput) || 1);
+
+  const hourly = RATES.hourly[service];
+  const labor = hours * hourly;
+  const isHardware = service === "hardware-repair" || service === "refurbishment";
+  const deviceAdd = isHardware ? devices * (RATES.perDevice[service] || 0) : 0;
+  const urgencyMul = RATES.urgency[urgency];
+  const locationMul = RATES.location[location];
+  const partsAdd = parts ? RATES.partsFee : 0;
+
+  const mid = (labor + deviceAdd) * urgencyMul * locationMul + partsAdd;
+  const low = mid * RATES.lowFactor;
+  const high = mid * RATES.highFactor;
+
+  return {
+    service,
+    complexity,
+    hours,
+    hoursWereDefault: hoursInput === "",
+    devices,
+    isHardware,
+    urgency,
+    location,
+    parts,
+    hourly,
+    labor,
+    deviceAdd,
+    urgencyMul,
+    locationMul,
+    partsAdd,
+    mid,
+    low,
+    high,
+    rangeText: money(low) + " – " + money(high)
+  };
+}
+
+function renderEstimate() {
+  const est = calculateEstimate();
+  document.getElementById("estimate-range-text").textContent = est.rangeText;
+
+  const lines = [
+    serviceLabels[est.service] + " at " + money(est.hourly) + "/hr",
+    est.hours + " hour" + (est.hours === 1 ? "" : "s")
+      + (est.hoursWereDefault ? " (default for " + est.complexity + " jobs)" : ""),
+    "Labor: " + money(est.labor)
+  ];
+  if (est.isHardware) {
+    lines.push(est.devices + " device" + (est.devices === 1 ? "" : "s")
+      + " add-on: " + money(est.deviceAdd));
+  }
+  lines.push("Urgency (" + est.urgency + "): ×" + est.urgencyMul);
+  lines.push("Location (" + (est.location === "onsite" ? "on-site / drop-off" : "remote") + "): ×" + est.locationMul);
+  if (est.parts) {
+    lines.push("Parts allowance: " + money(est.partsAdd));
+  }
+  lines.push("Midpoint: " + money(est.mid) + " (range is 80%–125%)");
+
+  const list = document.getElementById("estimate-breakdown");
+  list.innerHTML = "";
+  lines.forEach(function (line) {
+    const li = document.createElement("li");
+    li.textContent = line;
+    list.appendChild(li);
+  });
+  return est;
+}
+
+function setStatus(message, kind) {
+  const el = document.getElementById("ticket-status");
+  el.className = "form-status " + (kind || "");
+  el.innerHTML = message;
+}
+
+function validateTicket(form) {
+  const name = form.name.value.trim();
+  const email = form.email.value.trim();
+  const phone = form.phone.value.trim();
+  const preferred = form.preferred.value;
+  const project = form.project.value.trim();
+  const trouble = form.trouble.value.trim();
+
+  if (!name) return "Please add your name.";
+  if (!preferred) return "Please choose a preferred contact method.";
+  if (!email && !phone) return "Please leave an email or a phone number.";
+  if (preferred === "email" && !email) return "You picked email — please add an email address.";
+  if (preferred === "phone" && !phone) return "You picked phone — please add a phone number.";
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "That email address does not look right.";
+  if (!project) return "Please describe the job or project.";
+  if (!trouble) return "Please tell us what trouble you are having.";
+  return "";
+}
+
+["service", "complexity", "hours", "devices", "urgency", "location", "parts"].forEach(function (id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener("input", renderEstimate);
+    el.addEventListener("change", renderEstimate);
+  }
+});
+
+renderEstimate();
+
+const ticketForm = document.getElementById("ticket-form");
+if (ticketForm) {
+  ticketForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const error = validateTicket(ticketForm);
+    if (error) {
+      setStatus(error, "error");
+      return;
+    }
+
+    const est = calculateEstimate();
+    const ticket = makeTicketId();
+    const payload = {
+      type: "ticket",
+      ticket,
+      name: ticketForm.name.value.trim(),
+      city: ticketForm.city.value.trim(),
+      email: ticketForm.email.value.trim(),
+      phone: ticketForm.phone.value.trim(),
+      preferred: ticketForm.preferred.value,
+      project: ticketForm.project.value.trim(),
+      trouble: ticketForm.trouble.value.trim(),
+      estimate: {
+        range: est.rangeText,
+        midpoint: Math.round(est.mid),
+        service: serviceLabels[est.service],
+        complexity: est.complexity,
+        hours: est.hours,
+        devices: est.isHardware ? est.devices : null,
+        urgency: est.urgency,
+        location: est.location,
+        parts: est.parts
+      }
+    };
+
+    const subject = "DSS request ticket " + ticket;
+    const body = [
+      "Dirty$outh$yndicate — request ticket",
+      "Ticket: " + ticket,
+      "",
+      "Name: " + payload.name,
+      "City / region: " + (payload.city || "(not given)"),
+      "Email: " + (payload.email || "(not given)"),
+      "Phone: " + (payload.phone || "(not given)"),
+      "Preferred contact: " + payload.preferred,
+      "",
+      "Job / project:",
+      payload.project,
+      "",
+      "Trouble:",
+      payload.trouble,
+      "",
+      "Estimate (EXAMPLE RATES — not a quote): " + est.rangeText,
+      "Service: " + serviceLabels[est.service],
+      "Size: " + est.complexity,
+      "Hours: " + est.hours,
+      est.isHardware ? "Devices: " + est.devices : "Devices: n/a",
+      "Urgency: " + est.urgency,
+      "Location: " + est.location,
+      "Parts needed: " + (est.parts ? "yes" : "no")
+    ].join("\n");
+
+    try {
+      if (FORM_ENDPOINT) {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("The form service returned " + res.status);
+        setStatus("Sent. Your ticket number is <strong>" + ticket + "</strong>. Keep it for your records.", "ok");
+        ticketForm.reset();
+        renderEstimate();
+      } else {
+        const url = "mailto:" + CONTACT_EMAIL
+          + "?subject=" + encodeURIComponent(subject)
+          + "&body=" + encodeURIComponent(body);
+        setStatus(
+          "Ticket <strong>" + ticket + "</strong> is ready, including the estimate "
+            + est.rangeText + ". "
+            + '<a id="ticket-mailto" href="' + url + '">Open your email app to send it</a>. '
+            + "If nothing opens, set CONTACT_EMAIL in request.js first.",
+          "ok"
+        );
+      }
+    } catch (err) {
+      setStatus("Could not send the ticket. Email " + CONTACT_EMAIL + " and mention " + ticket + ".", "error");
+    }
+  });
+}
+
+/* Expose the calculator so a test (or the console) can check the math. */
+window.DSS_calculateEstimate = calculateEstimate;
+window.DSS_RATES = RATES;

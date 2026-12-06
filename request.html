@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Open a Dirty$outh$yndicate request ticket and get a rough price estimate for development, remote service, or hardware work.">
+  <meta name="theme-color" content="#140e0c">
+  <title>Request a ticket — Dirty$outh$yndicate</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23140e0c'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='36' font-family='Arial Black,sans-serif' fill='%23c8ff3d'%3E$%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Spray+Paint&family=Rubik+Wet+Paint&family=Sedgwick+Ave+Display&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">DSS</a>
+    <nav aria-label="Primary">
+      <a href="index.html#about">About</a>
+      <a href="index.html#services">Services</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#work">Work</a>
+      <a href="index.html#link-up">Link up</a>
+      <a class="nav-cta" href="request.html" aria-current="page">Request a ticket</a>
+    </nav>
+  </header>
+
+  <main id="main" class="ticket-page">
+    <header class="hero hero-compact">
+      <p class="stencil-stamp" aria-hidden="true">TICKET</p>
+      <h1 class="site-title site-title-sm">Request a ticket</h1>
+      <p class="tagline">Tell us about the job. The board on the right (or below, on a phone) is a rough estimate — not a quote.</p>
+    </header>
+
+    <div class="ticket-layout">
+      <!-- Estimator: live math lives in request.js and the RATES object at the top of that file. -->
+      <aside class="estimate-board" aria-labelledby="estimate-title">
+        <h2 id="estimate-title" class="section-title">The board</h2>
+        <p class="disclaimer">Example rates only — change them in <code>request.js</code> before you go live. This is a rough range, not a final price.</p>
+
+        <fieldset>
+          <legend>Service type</legend>
+          <label for="service">What do you need?</label>
+          <select id="service" name="service">
+            <option value="web-dev">Web / app development</option>
+            <option value="scripting">Scripting / automation</option>
+            <option value="remote-support">Remote tech support</option>
+            <option value="hardware-repair">Hardware repair</option>
+            <option value="refurbishment">Refurbishment</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>Size and time</legend>
+          <label for="complexity">Job size</label>
+          <select id="complexity" name="complexity">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+          </select>
+
+          <label for="hours">Estimated hours (optional)</label>
+          <input id="hours" name="hours" type="number" min="1" max="400" step="1" placeholder="Blank = default for this job size">
+
+          <label for="devices">Device count</label>
+          <input id="devices" name="devices" type="number" min="1" max="50" step="1" value="1">
+          <p class="hint">Used for hardware repair and refurbishment. Ignored for the other services.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>How and how fast</legend>
+          <label for="urgency">Urgency</label>
+          <select id="urgency" name="urgency">
+            <option value="standard" selected>Standard</option>
+            <option value="rush">Rush</option>
+          </select>
+
+          <label for="location">Where the work happens</label>
+          <select id="location" name="location">
+            <option value="remote" selected>Remote</option>
+            <option value="onsite">On-site / drop-off</option>
+          </select>
+
+          <label class="check-label">
+            <input id="parts" name="parts" type="checkbox">
+            Parts may be needed
+          </label>
+        </fieldset>
+
+        <div class="estimate-result" id="estimate-result" aria-live="polite">
+          <p class="estimate-range">Estimate: <strong id="estimate-range-text">—</strong></p>
+          <ul id="estimate-breakdown" class="breakdown"></ul>
+        </div>
+      </aside>
+
+      <section class="ticket-form-wrap" aria-labelledby="ticket-title">
+        <h2 id="ticket-title" class="section-title">The ticket</h2>
+        <form id="ticket-form" novalidate>
+          <fieldset>
+            <legend>Who you are</legend>
+            <label for="name">Name <span class="req">required</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+
+            <label for="city">City / region</label>
+            <input id="city" name="city" type="text" autocomplete="address-level2">
+          </fieldset>
+
+          <fieldset>
+            <legend>How to reach you</legend>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email">
+
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel">
+
+            <label for="preferred">Preferred contact method <span class="req">required</span></label>
+            <select id="preferred" name="preferred" required>
+              <option value="">Choose one</option>
+              <option value="email">Email</option>
+              <option value="phone">Phone</option>
+              <option value="either">Either is fine</option>
+            </select>
+            <p class="hint">Leave at least an email or a phone number, matching your preferred method when you pick one.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>The job</legend>
+            <label for="project">Job or project description <span class="req">required</span></label>
+            <textarea id="project" name="project" rows="5" required placeholder="What do you want built, fixed, or refurbished?"></textarea>
+
+            <label for="trouble">What trouble are you having? <span class="req">required</span></label>
+            <textarea id="trouble" name="trouble" rows="5" required placeholder="Error messages, broken parts, deadlines, anything already tried…"></textarea>
+          </fieldset>
+
+          <p id="ticket-status" class="form-status" role="status" aria-live="polite"></p>
+
+          <p class="form-actions">
+            <button type="submit" class="btn btn-green">Send the ticket</button>
+            <a class="btn btn-ghost" href="index.html">Back to the wall</a>
+          </p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Dirty$outh$yndicate · for hire</p>
+    <p><a href="index.html">Home</a> · <a href="https://github.com/jayrawdogg2h0t">GitHub</a></p>
+  </footer>
+
+  <script src="request.js" defer></script>
+</body>
+</html>
