@@ -1,9 +1,9 @@
 /* Request-ticket page: live estimate calculator + ticket form.
-   Edit CONTACT_EMAIL (and optional FORM_ENDPOINT) first — keep in sync with main.js.
+   Set FORM_ENDPOINT to the public ticket API URL before publishing.
    Then edit RATES. Those numbers are PLACEHOLDER EXAMPLES, not real prices. */
 
 const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here
-const FORM_ENDPOINT = ""; // optional Formspree URL, e.g. "https://formspree.io/f/xxxxxxxx"
+const FORM_ENDPOINT = ""; // e.g. "https://your-tunnel.example/api/tickets"
 
 /* ===== PLACEHOLDER EXAMPLE RATES =====
    These figures are made-up so the calculator has something to show.
@@ -204,6 +204,7 @@ if (ticketForm) {
       preferred: ticketForm.preferred.value,
       project: ticketForm.project.value.trim(),
       trouble: ticketForm.trouble.value.trim(),
+      website: ticketForm.website.value.trim(),
       estimate: {
         range: est.rangeText,
         midpoint: Math.round(est.mid),
@@ -255,6 +256,8 @@ if (ticketForm) {
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error("The form service returned " + res.status);
+        const result = await res.json();
+        if (result.ticket !== ticket) throw new Error("The API returned an unexpected ticket number.");
         setStatus("Sent. Your ticket number is <strong>" + ticket + "</strong>. Keep it for your records.", "ok");
         ticketForm.reset();
         renderEstimate();

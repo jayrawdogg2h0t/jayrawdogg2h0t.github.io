@@ -18,4 +18,13 @@ These files make a simple static GitHub Pages site: a graffiti-style home page, 
 
 ---
 
+## Self-hosted ticket API
+
+The `ticket-api/` folder contains a FastAPI service that stores request tickets
+in a local SQLite database. The ticket form sends to it when `FORM_ENDPOINT` in
+`request.js` is set. Public visitors need a secure tunnel to the machine running
+the API; see [`ticket-api/README.md`](ticket-api/README.md) for setup, tunnel,
+and local ticket-list commands. Ticket records stay on the server and are not
+available through a public read endpoint.
+
 
