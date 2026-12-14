@@ -509,6 +509,17 @@ code {
   color: var(--acid);
 }
 
+/* ---------- Honeypot (spam trap) ----------
+   Pushed off-screen instead of display:none, because some bots skip hidden fields.
+   Real visitors and screen readers never reach it (aria-hidden + tabindex=-1). */
+.hp {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: 2rem;

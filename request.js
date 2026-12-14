@@ -1,9 +1,14 @@
 /* Request-ticket page: live estimate calculator + ticket form.
-   Set FORM_ENDPOINT to the public ticket API URL before publishing.
+   Edit CONTACT_EMAIL (and optional FORM_ENDPOINT) first — keep in sync with main.js.
    Then edit RATES. Those numbers are PLACEHOLDER EXAMPLES, not real prices. */
 
-const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here
-const FORM_ENDPOINT = ""; // e.g. "https://your-tunnel.example/api/tickets"
+const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here (used for the mailto fallback)
+
+/* Where the forms are sent. Use the URL of YOUR Cloudflare Worker (see dss-inbox/README.md),
+   ending in /submit. Leave "" to skip the server and use the email fallback only.
+   While it still contains YOUR-SUBDOMAIN the page ignores it and uses the email fallback. */
+const FORM_ENDPOINT = "https://dss-inbox.jayrawdogg2.workers.dev/submit";
+const ENDPOINT_READY = FORM_ENDPOINT !== "" && !FORM_ENDPOINT.includes("YOUR-SUBDOMAIN");
 
 /* ===== PLACEHOLDER EXAMPLE RATES =====
    These figures are made-up so the calculator has something to show.
@@ -204,7 +209,7 @@ if (ticketForm) {
       preferred: ticketForm.preferred.value,
       project: ticketForm.project.value.trim(),
       trouble: ticketForm.trouble.value.trim(),
-      website: ticketForm.website.value.trim(),
+      company_url: ticketForm.company_url.value, // honeypot: real people leave it empty
       estimate: {
         range: est.rangeText,
         midpoint: Math.round(est.mid),
@@ -245,36 +250,48 @@ if (ticketForm) {
       "Parts needed: " + (est.parts ? "yes" : "no")
     ].join("\n");
 
+    const mailtoUrl = "mailto:" + CONTACT_EMAIL
+      + "?subject=" + encodeURIComponent(subject)
+      + "&body=" + encodeURIComponent(body);
+
+    // Show the email fallback: used when there is no endpoint yet, or when sending fails.
+    function showMailto(failed) {
+      setStatus(
+        (failed ? "We could not reach the inbox server. " : "")
+          + "Ticket <strong>" + ticket + "</strong> is ready, including the estimate "
+          + est.rangeText + ". "
+          + '<a id="ticket-mailto" href="' + mailtoUrl + '">Open your email app to send it</a>. '
+          + "If nothing opens, set CONTACT_EMAIL in request.js first.",
+        "ok"
+      );
+    }
+
+    // A bot filled the hidden field: look successful, send nothing.
+    if (payload.company_url) {
+      setStatus("Sent. Your ticket number is <strong>" + ticket + "</strong>. Keep it for your records.", "ok");
+      return;
+    }
+
+    if (!ENDPOINT_READY) {
+      showMailto(false);
+      return;
+    }
+
     try {
-      if (FORM_ENDPOINT) {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("The form service returned " + res.status);
-        const result = await res.json();
-        if (result.ticket !== ticket) throw new Error("The API returned an unexpected ticket number.");
-        setStatus("Sent. Your ticket number is <strong>" + ticket + "</strong>. Keep it for your records.", "ok");
-        ticketForm.reset();
-        renderEstimate();
-      } else {
-        const url = "mailto:" + CONTACT_EMAIL
-          + "?subject=" + encodeURIComponent(subject)
-          + "&body=" + encodeURIComponent(body);
-        setStatus(
-          "Ticket <strong>" + ticket + "</strong> is ready, including the estimate "
-            + est.rangeText + ". "
-            + '<a id="ticket-mailto" href="' + url + '">Open your email app to send it</a>. '
-            + "If nothing opens, set CONTACT_EMAIL in request.js first.",
-          "ok"
-        );
-      }
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("The form service returned " + res.status);
+      setStatus("Sent. Your ticket number is <strong>" + ticket + "</strong>. Keep it for your records.", "ok");
+      ticketForm.reset();
+      renderEstimate();
     } catch (err) {
-      setStatus("Could not send the ticket. Email " + CONTACT_EMAIL + " and mention " + ticket + ".", "error");
+      showMailto(true);
     }
   });
 }

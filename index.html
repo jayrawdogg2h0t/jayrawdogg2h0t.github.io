@@ -98,10 +98,8 @@
         <!-- PLACEHOLDERS: replace title + blurb with a real project. -->
         <article class="sticker poster tilt-right">
           <h3>Zero-Trust Security</h3>
-      </p>
-            Working proof of concept ML/AI driven security layer.
+          <p>Working proof of concept ML/AI driven security layer.</p>
           <a class="btn btn-cyan" href="https://github.com/K0RNbread-Maf1a/Zero-Trust" rel="noopener noreferrer">github/K0RNbread-Maf1a/Zero-Trust</a>
-      </p>
         </article>
         <article class="sticker poster tilt-left">
           <h3>Project two</h3>
@@ -154,6 +152,12 @@
 
       <label for="join-message">Message <span class="req">required</span></label>
       <textarea id="join-message" name="message" rows="4" required placeholder="What do you want to work on?"></textarea>
+
+      <!-- Honeypot: hidden from people, bots fill it in. Keep the name `company_url`. -->
+      <div class="hp" aria-hidden="true">
+        <label for="join-hp">Leave this empty</label>
+        <input id="join-hp" name="company_url" type="text" tabindex="-1" autocomplete="off">
+      </div>
 
       <p id="join-status" class="form-status" role="status" aria-live="polite"></p>
 

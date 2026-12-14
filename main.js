@@ -1,8 +1,13 @@
 /* Home-page script: join / collaborate widget.
    Edit the two settings below first. Keep them in sync with request.js. */
 
-const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here
-const FORM_ENDPOINT = ""; // optional Formspree URL, e.g. "https://formspree.io/f/xxxxxxxx"
+const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here (used for the mailto fallback)
+
+/* Where the forms are sent. Use the URL of YOUR Cloudflare Worker (see dss-inbox/README.md),
+   ending in /submit. Leave "" to skip the server and use the email fallback only.
+   While it still contains YOUR-SUBDOMAIN the page ignores it and uses the email fallback. */
+const FORM_ENDPOINT = "https://dss-inbox.jayrawdogg2.workers.dev/submit";
+const ENDPOINT_READY = FORM_ENDPOINT !== "" && !FORM_ENDPOINT.includes("YOUR-SUBDOMAIN");
 
 const joinDialog = document.getElementById("join-dialog");
 const joinForm = document.getElementById("join-form");
@@ -36,21 +41,36 @@ function openMailto(subject, body) {
   return url;
 }
 
+/* Try the server first. If there is no endpoint yet, or the POST fails,
+   fall back to a prefilled email so the visitor's message is never lost. */
 async function sendForm(payload, subject, body) {
-  if (FORM_ENDPOINT) {
-    const res = await fetch(FORM_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error("The form service returned " + res.status);
-    return { mode: "endpoint" };
+  if (ENDPOINT_READY) {
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("The form service returned " + res.status);
+      return { mode: "endpoint" };
+    } catch (err) {
+      return { mode: "mailto", url: openMailto(subject, body), failed: true };
+    }
   }
   return { mode: "mailto", url: openMailto(subject, body) };
 }
+
+/* Optional: keep your email out of the page source so scrapers can't just read it.
+   In index.html, write:  <a data-email-user="you" data-email-domain="example.com"></a>
+   and this fills in the text and the mailto link when the page loads. */
+document.querySelectorAll("[data-email-user]").forEach(function (el) {
+  const addr = el.dataset.emailUser + "@" + el.dataset.emailDomain;
+  el.textContent = addr;
+  el.href = "mailto:" + addr;
+});
 
 if (openJoin && joinDialog) {
   openJoin.addEventListener("click", function () {
@@ -75,6 +95,7 @@ if (joinForm) {
     const skills = joinForm.skills.value.trim();
     const links = joinForm.links.value.trim();
     const message = joinForm.message.value.trim();
+    const trap = joinForm.company_url.value; // honeypot: real people leave it empty
 
     if (!name || !contact || !skills || !message) {
       setStatus(joinStatus, "Fill in the required fields before sending.", "error");
@@ -89,7 +110,8 @@ if (joinForm) {
       contact,
       skills,
       links,
-      message
+      message,
+      company_url: trap
     };
     const subject = "DSS join request " + ticket;
     const body = [
@@ -105,12 +127,18 @@ if (joinForm) {
       message
     ].join("\n");
 
+    if (trap) { // a bot filled the hidden field: look successful, send nothing
+      setStatus(joinStatus, "Sent. Your ticket number is <strong>" + ticket + "</strong>.", "ok");
+      return;
+    }
+
     try {
       const result = await sendForm(payload, subject, body);
       if (result.mode === "mailto") {
         setStatus(
           joinStatus,
-          "Ticket <strong>" + ticket + "</strong> is ready. "
+          (result.failed ? "We could not reach the inbox server. " : "")
+            + "Ticket <strong>" + ticket + "</strong> is ready. "
             + '<a id="join-mailto" href="' + result.url + '">Open your email app to send it</a>. '
             + "If nothing opens, copy that link or set CONTACT_EMAIL in main.js.",
           "ok"

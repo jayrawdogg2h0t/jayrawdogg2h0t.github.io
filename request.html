@@ -98,10 +98,6 @@
       <section class="ticket-form-wrap" aria-labelledby="ticket-title">
         <h2 id="ticket-title" class="section-title">The ticket</h2>
         <form id="ticket-form" novalidate>
-          <div hidden aria-hidden="true">
-            <label for="website">Leave this field empty</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
           <fieldset>
             <legend>Who you are</legend>
             <label for="name">Name <span class="req">required</span></label>
@@ -137,6 +133,12 @@
             <label for="trouble">What trouble are you having? <span class="req">required</span></label>
             <textarea id="trouble" name="trouble" rows="5" required placeholder="Error messages, broken parts, deadlines, anything already tried…"></textarea>
           </fieldset>
+
+          <!-- Honeypot: hidden from people, bots fill it in. Keep the name `company_url`. -->
+          <div class="hp" aria-hidden="true">
+            <label for="ticket-hp">Leave this empty</label>
+            <input id="ticket-hp" name="company_url" type="text" tabindex="-1" autocomplete="off">
+          </div>
 
           <p id="ticket-status" class="form-status" role="status" aria-live="polite"></p>
 
