@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dirty$outh$yndicate — DSS Node Public Tunnel Directory and redirect hub.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#000000">
+  <title>Tunnel Directory — Dirty$outh$yndicate</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23140e0c'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='36' font-family='Arial Black,sans-serif' fill='%23c8ff3d'%3E$%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="sub">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html">Dirty<span class="dollar">$</span>outh<span class="dollar">$</span>yndicate</a>
+    <nav aria-label="Primary">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#services">Services</a>
+      <a href="../index.html#work">Work</a>
+      <a href="./" aria-current="page">Tunnels</a>
+      <a class="nav-cta" href="../request.html">Request a ticket</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero hero-compact page-band" aria-labelledby="dir-title">
+      <p class="eyebrow">DSS Node</p>
+      <h1 id="dir-title" class="site-title">Tunnel <span class="dollar">Directory</span></h1>
+      <p class="tagline">Public opt-in endpoints hosted on Cloudflare via DSS Node. GitHub Pages serves this directory and redirect hub; live traffic routes through Cloudflare.</p>
+    </section>
+
+    <section id="redirect-banner" class="panel" hidden aria-live="polite">
+      <h2 class="section-title">Routing to tunnel</h2>
+      <p id="redirect-status"></p>
+      <p>
+        <a id="redirect-go" class="btn btn-pink" href="#" rel="noopener noreferrer">Open Tunnel Now</a>
+        <button id="redirect-cancel" class="btn btn-ghost" type="button">Stay on directory</button>
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="list-title">
+      <h2 id="list-title" class="section-title">Public Nodes</h2>
+      <p id="dir-meta" class="muted">Loading tunnel directory...</p>
+      <div id="tunnel-list" class="sticker-row"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Dirty$outh$yndicate &mdash; <a href="../index.html">Home</a> &middot; <a href="../request.html">Open a ticket</a></p>
+  </footer>
+
+  <script src="directory.js" defer></script>
+  <script src="../stars.js" defer></script>
+</body>
+</html>

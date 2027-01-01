@@ -2,7 +2,7 @@
    Edit CONTACT_EMAIL (and optional FORM_ENDPOINT) first — keep in sync with main.js.
    Then edit RATES. Those numbers are PLACEHOLDER EXAMPLES, not real prices. */
 
-const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here (used for the mailto fallback)
+const CONTACT_EMAIL = "jayrawdogg2@gmail.com"; // <-- put your real email here (used for the mailto fallback)
 
 /* Where the forms are sent. Use the URL of YOUR Cloudflare Worker (see dss-inbox/README.md),
    ending in /submit. Leave "" to skip the server and use the email fallback only.
@@ -10,14 +10,32 @@ const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here (used f
 const FORM_ENDPOINT = "https://dss-inbox.jayrawdogg2.workers.dev/submit";
 const ENDPOINT_READY = FORM_ENDPOINT !== "" && !FORM_ENDPOINT.includes("YOUR-SUBDOMAIN");
 
+/* Give up on the inbox server after 12 seconds so a hung connection falls back to email
+   instead of leaving the visitor waiting forever. */
+const SEND_TIMEOUT_MS = 12000;
+async function postJson(url, payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, SEND_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ===== PLACEHOLDER EXAMPLE RATES =====
    These figures are made-up so the calculator has something to show.
    Replace every number with what you actually charge before people use this page. */
 const RATES = {
   hourly: {
-    "web-dev": 65,           // Web / app development, per hour
+    "web-dev": 40,           // Web / app development, per hour
     "scripting": 50,         // Scripting / automation, per hour
-    "remote-support": 40,    // Remote tech support, per hour
+    "remote-support": 35,    // Remote tech support, per hour
     "hardware-repair": 45,   // Hardware repair, per hour
     "refurbishment": 40      // Refurbishment, per hour
   },
@@ -38,9 +56,9 @@ const RATES = {
   },
   location: {
     remote: 1,
-    onsite: 1.25             // on-site / drop-off premium
+    onsite: 1.15             // on-site / drop-off premium
   },
-  partsFee: 75,              // flat add-on when "parts may be needed" is checked
+  minimum: 100,              // every job has a $100 minimum; parts are quoted separately
   lowFactor: 0.8,            // low end of the displayed range
   highFactor: 1.25           // high end of the displayed range
 };
@@ -70,9 +88,9 @@ function makeTicketId() {
   return "DSS-" + ymd + "-" + tail;
 }
 
-/* Midpoint = (hours * hourly rate [+ per-device add-on]) * urgency * location
-   + parts fee (after the multipliers, so parts are not marked up).
-   Range = midpoint * 0.8 to midpoint * 1.25. */
+/* Midpoint = (hours * hourly rate [+ per-device add-on]) * urgency * location.
+   Parts are NOT included (prices vary too much) and are quoted separately.
+   Range = midpoint * 0.8 to midpoint * 1.25, with nothing below the $100 job minimum. */
 function calculateEstimate() {
   const service = document.getElementById("service").value;
   const complexity = document.getElementById("complexity").value;
@@ -92,11 +110,9 @@ function calculateEstimate() {
   const deviceAdd = isHardware ? devices * (RATES.perDevice[service] || 0) : 0;
   const urgencyMul = RATES.urgency[urgency];
   const locationMul = RATES.location[location];
-  const partsAdd = parts ? RATES.partsFee : 0;
-
-  const mid = (labor + deviceAdd) * urgencyMul * locationMul + partsAdd;
-  const low = mid * RATES.lowFactor;
-  const high = mid * RATES.highFactor;
+  const mid = Math.max(RATES.minimum, (labor + deviceAdd) * urgencyMul * locationMul);
+  const low = Math.max(RATES.minimum, mid * RATES.lowFactor);
+  const high = Math.max(RATES.minimum, mid * RATES.highFactor);
 
   return {
     service,
@@ -113,7 +129,6 @@ function calculateEstimate() {
     deviceAdd,
     urgencyMul,
     locationMul,
-    partsAdd,
     mid,
     low,
     high,
@@ -138,9 +153,10 @@ function renderEstimate() {
   lines.push("Urgency (" + est.urgency + "): ×" + est.urgencyMul);
   lines.push("Location (" + (est.location === "onsite" ? "on-site / drop-off" : "remote") + "): ×" + est.locationMul);
   if (est.parts) {
-    lines.push("Parts allowance: " + money(est.partsAdd));
+    lines.push("Parts: quoted separately once we know what is needed");
   }
   lines.push("Midpoint: " + money(est.mid) + " (range is 80%–125%)");
+  lines.push("All jobs have a " + money(RATES.minimum) + " minimum");
 
   const list = document.getElementById("estimate-breakdown");
   list.innerHTML = "";
@@ -278,14 +294,7 @@ if (ticketForm) {
     }
 
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
+      const res = await postJson(FORM_ENDPOINT, payload);
       if (!res.ok) throw new Error("The form service returned " + res.status);
       setStatus("Sent. Your ticket number is <strong>" + ticket + "</strong>. Keep it for your records.", "ok");
       ticketForm.reset();

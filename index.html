@@ -4,49 +4,87 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Dirty$outh$yndicate — freelance development, remote services, and hardware repair and refurbishment. Available for hire.">
-  <meta name="theme-color" content="#140e0c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://dss-inbox.jayrawdogg2.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#000000">
   <title>Dirty$outh$yndicate</title>
   <!-- Simple inline SVG favicon: a spray-can tag, no extra image file needed. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23140e0c'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='36' font-family='Arial Black,sans-serif' fill='%23c8ff3d'%3E$%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Spray+Paint&family=Rubik+Wet+Paint&family=Sedgwick+Ave+Display&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="topbar">
-    <a class="brand" href="index.html">DSS</a>
+    <a class="brand" href="index.html">Dirty<span class="dollar">$</span>outh<span class="dollar">$</span>yndicate</a>
     <nav aria-label="Primary">
       <a href="#about">About</a>
       <a href="#services">Services</a>
       <a href="#skills">Skills</a>
       <a href="#work">Work</a>
       <a href="#link-up">Link up</a>
+      <a href="t/">Tunnels</a>
+      <a href="usblink/">USBLink</a>
       <a class="nav-cta" href="request.html">Request a ticket</a>
     </nav>
   </header>
 
   <main id="main">
-    <!-- HERO: the graffiti wall tag -->
+    <!-- HERO: hood outer space -->
     <section class="hero" aria-labelledby="site-title">
-      <p class="stencil-stamp" aria-hidden="true">FOR HIRE</p>
-      <h1 id="site-title" class="site-title">Dirty<span class="dollar">$</span>outh<wbr><span class="dollar">$</span>yndicate</h1>
-      <p class="tagline">Freelance development. Remote service. Hardware brought back to life.</p>
-      <p class="hero-actions">
-        <a class="btn btn-pink" href="request.html">Open a request ticket</a>
-        <a class="btn btn-ghost" href="#link-up">Join the crew</a>
-      </p>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">For hire</p>
+          <h1 id="site-title" class="site-title">Dirty<span class="dollar">$</span>outh<wbr><span class="dollar">$</span>yndicate</h1>
+          <p class="tagline">Freelance development. Remote service. Hardware brought back to life.</p>
+          <p class="hero-actions">
+            <a class="btn btn-gold" href="request.html">Open a request ticket</a>
+            <a class="btn btn-ghost" href="#link-up">Join the crew</a>
+          </p>
+        </div>
+        <figure class="hero-art">
+          <img src="assets/img/hero-dirty-south-planet.webp"
+               srcset="assets/img/hero-dirty-south-planet-800.webp 800w, assets/img/hero-dirty-south-planet.webp 1280w"
+               sizes="(min-width: 900px) 56vw, 94vw"
+               width="1280" height="720" fetchpriority="high" decoding="async"
+               alt="The Dirty South planet glowing with a nighttime block party, palm trees, neon corner store and speaker stacks, ringed by candy-painted slab cars on gold chains, with tricked-out lowrider spaceships cruising past through green, pink and violet nebula clouds.">
+          <figcaption>Dirty South orbit</figcaption>
+        </figure>
+      </div>
+
+      <article class="card card-webvm" id="web-vm">
+        <p class="card-tag">APP-ONLY CLOUD SHELL</p>
+        <h2>DSS Web-VM + Grok</h2>
+        <p>
+          Isolated per-user Linux cloud sandboxes with Grok built in, customizable developer
+          profiles (Cloudflare, AWS, GCP, Azure, Kubernetes, GitHub), and encrypted
+          bring-your-own cloud credentials.
+        </p>
+        <p class="card-note">
+          <strong>App-only access:</strong> There is no public web login or browser terminal on this site.
+          Open the Dirty$outh$yndicate Android app to register your device and launch your shell.
+        </p>
+      </article>
     </section>
 
     <section id="about" class="panel" aria-labelledby="about-title">
-      <h2 id="about-title" class="section-title">The wall</h2>
-      <p>
-        Dirty$outh$yndicate is a small crew for hire. We build software,
-        help remotely, and repair or refurbish hardware. If a project is stuck,
-        a machine is down, or you want to build something new — we can talk.
-      </p>
+      <div class="split">
+        <div>
+          <h2 id="about-title" class="section-title">The crew</h2>
+          <p>
+            Dirty$outh$yndicate is a small crew for hire. We build software,
+            help remotely, and repair or refurbish hardware. If a project is stuck,
+            a machine is down, or you want to build something new — we can talk.
+          </p>
+        </div>
+        <figure class="mascot">
+          <img src="assets/img/alien-gold-grill.webp" width="545" height="900" loading="lazy" decoding="async"
+               alt="The Dirty$outh$yndicate alien mascot: a grinning purple alien with glowing teal eyes, a black snapback cap, a thick gold chain and a gold grill.">
+        </figure>
+      </div>
     </section>
 
     <section id="services" class="panel" aria-labelledby="services-title">
@@ -102,9 +140,22 @@
           <a class="btn btn-cyan" href="https://github.com/K0RNbread-Maf1a/Zero-Trust" rel="noopener noreferrer">github/K0RNbread-Maf1a/Zero-Trust</a>
         </article>
         <article class="sticker poster tilt-left">
-          <h3>Project two</h3>
-          <p>Stay tuned</p>
+          <h3>DSS USBLink (WebUSB)</h3>
+          <p>Browser-native Android ADB console over WebUSB — shell, file push, APK install, and screenshots right from Chrome.</p>
+          <a class="btn btn-cyan" href="usblink/">Launch USBLink</a>
         </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="showcase-title">
+      <div class="showcase">
+        <div>
+          <h2 id="showcase-title" class="section-title">Built in the Dirty South</h2>
+          <p>Southern roots, cosmic reach. Custom builds, tuned and polished, from phone repairs to cloud tooling.</p>
+          <p><a class="btn btn-ghost" href="request.html">Start a project</a></p>
+        </div>
+        <img src="assets/img/ship-lowrider.webp" width="1110" height="450" loading="lazy" decoding="async"
+             alt="A tricked-out lowrider spaceship with candy red-to-purple paint, gold pinstriping, chrome wire rims and glowing thrusters, cruising through black space.">
       </div>
     </section>
 
@@ -128,7 +179,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Dirty$outh$yndicate · for hire</p>
+    <p class="footer-brand">Dirty$outh$yndicate · for hire</p>
     <p><a href="https://github.com/jayrawdogg2h0t">GitHub</a> · <a href="request.html">Request a ticket</a></p>
   </footer>
 
@@ -168,6 +219,7 @@
     </form>
   </dialog>
 
+  <script src="stars.js" defer></script>
   <script src="main.js" defer></script>
 </body>
 </html>

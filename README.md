@@ -18,13 +18,16 @@ These files make a simple static GitHub Pages site: a graffiti-style home page, 
 
 ---
 
-## Self-hosted ticket API
+## Where the forms go
 
-The `ticket-api/` folder contains a FastAPI service that stores request tickets
-in a local SQLite database. The ticket form sends to it when `FORM_ENDPOINT` in
-`request.js` is set. Public visitors need a secure tunnel to the machine running
-the API; see [`ticket-api/README.md`](ticket-api/README.md) for setup, tunnel,
-and local ticket-list commands. Ticket records stay on the server and are not
-available through a public read endpoint.
+Both forms (the join form on `index.html` and the ticket form on `request.html`) POST JSON to
+the Cloudflare Worker `https://dss-inbox.jayrawdogg2.workers.dev/submit`, set as `FORM_ENDPOINT`
+in `main.js` and `request.js`. The Worker stores submissions in its D1 database; read them from
+a terminal with the `dss-inbox` command (`dss-inbox list`, `dss-inbox watch`).
 
+If the Worker cannot be reached within 12 seconds, the page offers a prefilled email instead,
+so set `CONTACT_EMAIL` in both JS files to a real address.
 
+Both pages carry a Content-Security-Policy `<meta>` tag. If you point `FORM_ENDPOINT` at a
+different host (for example a Netlify relay or your own tunnel hostname), add that host to
+`connect-src` in `index.html` and `request.html`, or the browser will block the send.

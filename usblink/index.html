@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#140e0c" />
+  <meta name="description" content="DSS USBLink — WebUSB ADB, USB descriptor & DFU inspector, Web Serial console, binary dataset analyzer, sequence/CRC solver, and dev procedure runner. By Dirty$outh$yndicate." />
+  <title>DSS USBLink — Dirty$outh$yndicate Hardware &amp; WebUSB Toolkit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23140e0c'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='36' font-family='Arial Black,sans-serif' fill='%23c8ff3d'%3E$%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Spray+Paint&family=Source+Sans+3:wght@400;600;700&display=swap" />
+  <script type="module" crossorigin src="./assets/index-NjT2A3rr.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-vXi7XBnL.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="../index.html">DSS</a>
+      <span class="subtitle">Dirty$outh$yndicate // Hardware &amp; WebUSB Toolkit</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-connect" class="btn btn-acid">Connect Android (WebUSB)</button>
+      <button id="btn-disconnect" class="btn btn-pink" hidden>Disconnect</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="Toolkit sections">
+    <button class="tab active" data-tab="adb">ADB Console</button>
+    <button class="tab" data-tab="hw">HW / Serial / DFU</button>
+    <button class="tab" data-tab="datasets">Datasets</button>
+    <button class="tab" data-tab="sequences">Sequence &amp; CRC Solver</button>
+    <button class="tab" data-tab="procedures">Procedures</button>
+    <button class="tab" data-tab="docs">Docs</button>
+  </nav>
+
+  <main class="container">
+    <div id="status-bar" class="status-bar" role="status">
+      Ready. Connect an Android device via WebUSB, inspect any USB peripheral, open a Web Serial UART port, or analyze datasets &amp; numerical sequences offline.
+    </div>
+    <div id="webusb-warning" class="alert-box" hidden></div>
+
+    <!-- TAB 1: ADB -->
+    <section id="panel-adb" class="tab-panel">
+      <div class="grid">
+        <article class="card">
+          <h2>Device &amp; Firmware Props</h2>
+          <dl id="device-info" class="kv-list"><dt>Status</dt><dd>Not connected</dd></dl>
+          <div class="btn-row">
+            <button id="btn-refresh-info" class="btn btn-outline" disabled>Refresh Props</button>
+            <button id="btn-reboot" class="btn btn-outline" disabled>Reboot</button>
+            <button id="btn-reboot-bl" class="btn btn-outline" disabled>Bootloader</button>
+            <button id="btn-reboot-rec" class="btn btn-outline" disabled>Recovery</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Push File &amp; Install APK</h2>
+          <div class="field"><label for="push-path">Remote path</label><input id="push-path" type="text" value="/sdcard/Download/" /></div>
+          <div class="field"><label for="push-file">Select file</label><input id="push-file" type="file" /></div>
+          <button id="btn-push" class="btn btn-cyan" disabled>Push File</button>
+          <hr class="divider" />
+          <div class="field"><label for="apk-file">Select APK (<code>pm install -r</code>)</label><input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive" /></div>
+          <button id="btn-install-apk" class="btn btn-pink" disabled>Install APK</button>
+          <pre id="transfer-log" class="mini-log">No transfers yet.</pre>
+        </article>
+
+        <article class="card card-wide">
+          <div class="card-head">
+            <h2>ADB Shell</h2>
+            <div class="chip-row">
+              <button class="chip" data-cmd="id" disabled>id</button>
+              <button class="chip" data-cmd="uname -a" disabled>uname -a</button>
+              <button class="chip" data-cmd="getprop ro.bootloader" disabled>bootloader</button>
+              <button class="chip" data-cmd="pm list packages -3" disabled>3rd-party pkgs</button>
+              <button id="btn-save-shell-ds" class="chip">save to dataset</button>
+              <button id="btn-clear-shell" class="chip">clear</button>
+            </div>
+          </div>
+          <pre id="shell-output" class="terminal"># Connect an Android device to run ADB shell commands...</pre>
+          <form id="shell-form" class="shell-form">
+            <input id="shell-input" type="text" placeholder="Type shell command..." autocomplete="off" disabled />
+            <button id="btn-run-shell" type="submit" class="btn btn-acid" disabled>Run</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Screenshot</h2>
+            <div class="btn-row">
+              <button id="btn-screencap" class="btn btn-acid" disabled>Capture PNG</button>
+              <a id="btn-download-png" class="btn btn-outline" download="dss-screenshot.png" hidden>Save PNG</a>
+            </div>
+          </div>
+          <div class="screen-box">
+            <img id="screen-img" alt="Connected Android screenshot" hidden />
+            <p id="screen-placeholder" class="muted">No screenshot captured yet.</p>
+          </div>
+        </article>
+
+        <article class="card card-note">
+          <h2>Platform Matrix (Web vs Android OTG)</h2>
+          <ul class="compact-list">
+            <li><strong>ADB over WebUSB:</strong> Chrome desktop &amp; Chrome Android (OTG).</li>
+            <li><strong>USB Descriptors &amp; DFU:</strong> Chrome desktop &amp; Chrome Android (for unclaimed interfaces).</li>
+            <li><strong>Serial UART (CDC/FTDI/CH340/CP210x/PL2303):</strong> Web Serial on Chrome desktop; use native DSS USBLink Android app on Android OTG.</li>
+            <li><strong>iPhone usbmuxd / lockdownd / Fastboot Flash:</strong> Unavailable in browser WebUSB (OS claims interface); supported in native Android OTG app.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: HW / SERIAL / DFU -->
+    <section id="panel-hw" class="tab-panel" hidden>
+      <div class="grid">
+        <article class="card">
+          <h2>USB Peripheral &amp; DFU Inspector</h2>
+          <p class="muted">Enumerate any WebUSB device (descriptors, configs, interfaces, endpoints, bundled <code>usb.ids</code> vendor/product lookup, Qualcomm EDL 9008 detection, and DFU 1.1 status/upload).</p>
+          <div class="btn-row">
+            <button id="btn-inspect-usb" class="btn btn-acid">Inspect USB Device</button>
+            <button id="btn-dfu-status" class="btn btn-cyan" disabled>DFU Status</button>
+            <button id="btn-dfu-upload" class="btn btn-outline" disabled>DFU Upload -> Dataset</button>
+          </div>
+          <pre id="hw-output" class="terminal"># Click "Inspect USB Device" to inspect descriptors...</pre>
+        </article>
+
+        <article class="card">
+          <h2>Web Serial Console (UART)</h2>
+          <p id="serial-support-note" class="muted">Uses Chrome Web Serial API (desktop) for CDC-ACM, FTDI, CH340, CP210x, and PL2303 bridges.</p>
+          <div class="btn-row">
+            <select id="serial-baud" class="select-input">
+              <option value="9600">9600</option>
+              <option value="19200">19200</option>
+              <option value="38400">38400</option>
+              <option value="57600">57600</option>
+              <option value="115200" selected>115200</option>
+              <option value="230400">230400</option>
+              <option value="460800">460800</option>
+              <option value="921600">921600</option>
+            </select>
+            <button id="btn-serial-connect" class="btn btn-acid">Open Port</button>
+            <button id="btn-serial-close" class="btn btn-pink" hidden>Close</button>
+            <label class="toggle-lbl"><input id="serial-hex" type="checkbox" /> Hex</label>
+            <button id="btn-serial-save" class="btn btn-outline">Save -> Dataset</button>
+          </div>
+          <pre id="serial-output" class="terminal"># Serial console idle...</pre>
+          <form id="serial-form" class="shell-form">
+            <input id="serial-input" type="text" placeholder="Send UART line..." disabled />
+            <button id="btn-serial-tx" type="submit" class="btn btn-cyan" disabled>TX</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: DATASETS -->
+    <section id="panel-datasets" class="tab-panel" hidden>
+      <div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>Datasets</h2>
+            <input id="ds-import" type="file" />
+          </div>
+          <div id="ds-list" class="ds-list"><p class="muted">No datasets yet. Import a file or capture from ADB / Serial / DFU.</p></div>
+          <div class="btn-row" style="margin-top: 0.75rem;">
+            <button id="btn-ds-export-json" class="btn btn-outline" disabled>Export JSON</button>
+            <button id="btn-ds-export-csv" class="btn btn-outline" disabled>Export CSV</button>
+            <button id="btn-ds-to-seq" class="btn btn-acid" disabled>Send 32B -> Sequence Solver</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Entropy, Headers &amp; Diff</h2>
+          <pre id="ds-analysis" class="mini-log">Select a dataset to view Shannon entropy and detected headers (ELF, Android Sparse/Boot, UF2, Intel HEX, gzip, LZ4, DTB, etc.).</pre>
+          <div class="field" style="margin-top: 0.75rem;">
+            <label for="ds-diff-select">Diff selected dataset against:</label>
+            <div class="shell-form">
+              <select id="ds-diff-select" class="select-input"></select>
+              <button id="btn-ds-diff" class="btn btn-cyan" disabled>Diff</button>
+            </div>
+          </div>
+          <pre id="ds-diff-out" class="mini-log">No diff run yet.</pre>
+        </article>
+
+        <article class="card card-wide">
+          <div class="card-head">
+            <h2>Hex Viewer &amp; Search</h2>
+            <form id="hex-search-form" class="shell-form">
+              <input id="hex-search-input" type="text" placeholder="Hex (7F 45 4C) or ASCII..." />
+              <button type="submit" class="btn btn-acid">Find</button>
+            </form>
+          </div>
+          <div id="hex-hits" class="muted" style="margin-bottom:0.4rem;font-family:var(--font-mono);font-size:0.82rem;"></div>
+          <pre id="ds-hex" class="terminal">(select a dataset)</pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: SEQUENCE SOLVER -->
+    <section id="panel-sequences" class="tab-panel" hidden>
+      <div class="grid">
+        <article class="card card-wide">
+          <div class="card-head">
+            <h2>Numerical Sequence Mapper, LFSR &amp; CRC Solver</h2>
+            <div class="chip-row">
+              <button class="chip seq-preset" data-seq="1, 1, 2, 3, 5, 8, 13, 21">Fibonacci</button>
+              <button class="chip seq-preset" data-seq="1, 2, 9, 28, 65, 126, 217">Cubic n³+1</button>
+              <button class="chip seq-preset" data-seq="1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1">GF(2) LFSR</button>
+              <button class="chip seq-preset" data-seq="252, 254, 0, 2, 4, 6">Mod-256 Wrap</button>
+              <button class="chip seq-preset" data-seq="0x01, 0x03, 0x00, 0x00, 0x00, 0x0A, 0xC5, 0xCD">Modbus CRC16</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="seq-input">Paste numeric or hex sequence (decimal, 0x.., 0b..)</label>
+            <input id="seq-input" type="text" value="1, 1, 2, 3, 5, 8, 13, 21" />
+          </div>
+          <button id="btn-solve-seq" class="btn btn-acid">Solve &amp; Chart</button>
+          <div id="seq-chart" style="margin-top:0.85rem;"></div>
+          <pre id="seq-results" class="terminal" style="margin-top:0.75rem;">Click "Solve & Chart" to analyze.</pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROCEDURES -->
+    <section id="panel-procedures" class="tab-panel" hidden>
+      <div class="grid">
+        <article class="card card-wide">
+          <div class="card-head">
+            <h2>Low-Level Procedure Runner</h2>
+            <label class="toggle-lbl"><input id="proc-dry-run" type="checkbox" checked /> Dry-Run Default (safe)</label>
+          </div>
+          <div id="proc-list" class="ds-list"></div>
+          <h3 style="margin:1rem 0 0.4rem;color:var(--cyan);">Live Step Monitor</h3>
+          <pre id="proc-log" class="terminal"># Select a procedure and click Run...</pre>
+          <h3 style="margin:1rem 0 0.4rem;color:var(--gold);">Saved Run History</h3>
+          <pre id="proc-history" class="mini-log">No runs yet.</pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 6: DOCS & QUICKSTART -->
+    <section id="panel-docs" class="tab-panel" hidden>
+      <div class="grid">
+        <article class="card">
+          <h2>Quickstart (WebUSB Toolkit)</h2>
+          <ol style="padding-left:1.25rem;line-height:1.65;">
+            <li>Open this page in a desktop Chromium browser (Chrome, Edge, or Brave).</li>
+            <li>Plug in an Android device (USB debugging on) and click <strong>Connect Android (WebUSB)</strong>.</li>
+            <li>Use <strong>HW / Serial / DFU</strong> for USB descriptors, DFU detection, and Web Serial UART consoles.</li>
+            <li>Use <strong>Datasets</strong> and <strong>Sequence &amp; CRC Solver</strong> completely offline — no USB device needed.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h2>Safety Model &amp; Firmware Agents</h2>
+          <ul style="padding-left:1.25rem;line-height:1.65;">
+            <li><strong>Dry-Run Default:</strong> Write/flash procedures start in safe dry-run mode and require explicit confirmation.</li>
+            <li><strong>Vendor Agent Nodes (Android App):</strong> Parent node delegates to Qualcomm/Snapdragon (EDL/<code>qdl</code>), Samsung (Download/PIT/<code>heimdall</code>), MediaTek/Motorola (BROM), and Generic nodes.</li>
+            <li><strong>Firehose Verification:</strong> Candidates require your confirmation before download and are checked against chip ID, PK hash, header, and checksum.</li>
+          </ul>
+        </article>
+
+        <article class="card card-wide">
+          <h2>Browser vs. Android App Capabilities</h2>
+          <dl class="kv-list">
+            <dt>WebUSB ADB Shell &amp; File Push</dt><dd>Supported in desktop Chromium and Android app</dd>
+            <dt>Datasets, Hex/Diff &amp; Sequence/CRC Solver</dt><dd>Fully offline in both browser and Android app</dd>
+            <dt>USB-to-Serial UART Console</dt><dd>Desktop Chromium (Web Serial) and Android app (USB-OTG); not Chrome on Android</dd>
+            <dt>Fastboot Flashing</dt><dd>Android app (USB-OTG) or desktop <code>fastboot</code> only — not available in browser</dd>
+            <dt>iOS / usbmuxd</dt><dd>Android app (USB-OTG) only — desktop OS claims Apple USB devices from browsers</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

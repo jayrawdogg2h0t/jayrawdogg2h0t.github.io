@@ -1,13 +1,31 @@
 /* Home-page script: join / collaborate widget.
    Edit the two settings below first. Keep them in sync with request.js. */
 
-const CONTACT_EMAIL = "you@example.com"; // <-- put your real email here (used for the mailto fallback)
+const CONTACT_EMAIL = "jayrawdogg2@gmail.com"; // <-- put your real email here (used for the mailto fallback)
 
 /* Where the forms are sent. Use the URL of YOUR Cloudflare Worker (see dss-inbox/README.md),
    ending in /submit. Leave "" to skip the server and use the email fallback only.
    While it still contains YOUR-SUBDOMAIN the page ignores it and uses the email fallback. */
 const FORM_ENDPOINT = "https://dss-inbox.jayrawdogg2.workers.dev/submit";
 const ENDPOINT_READY = FORM_ENDPOINT !== "" && !FORM_ENDPOINT.includes("YOUR-SUBDOMAIN");
+
+/* Give up on the inbox server after 12 seconds so a hung connection falls back to email
+   instead of leaving the visitor waiting forever. */
+const SEND_TIMEOUT_MS = 12000;
+async function postJson(url, payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, SEND_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const joinDialog = document.getElementById("join-dialog");
 const joinForm = document.getElementById("join-form");
@@ -46,14 +64,7 @@ function openMailto(subject, body) {
 async function sendForm(payload, subject, body) {
   if (ENDPOINT_READY) {
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
+      const res = await postJson(FORM_ENDPOINT, payload);
       if (!res.ok) throw new Error("The form service returned " + res.status);
       return { mode: "endpoint" };
     } catch (err) {
